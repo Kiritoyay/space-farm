@@ -1,6 +1,6 @@
 # 🌌 SPACE FARM — Fazenda Espacial
 
-Um jogo de fazenda cósmica em ilhas flutuantes no espaço, feito para rodar como **Telegram Mini App** (e também em qualquer navegador moderno). Plante sementes estelares, regue, colha, **evolua sua ilha de 9 até 64 terrenos**, desbloqueie **6 mundos diferentes**, complete missões, suba no ranking galáctico e visite as fazendas de outros comandantes.
+Um jogo de fazenda cósmica em ilhas flutuantes no espaço, feito para rodar como **Telegram Mini App** (e também em qualquer navegador moderno). Plante sementes estelares, regue, colha, **evolua sua ilha de 9 até 35 terrenos**, desbloqueie **6 mundos diferentes**, complete missões, suba no ranking galáctico e visite as fazendas de outros comandantes.
 
 - Interface responsiva (celular, tablet, desktop), com suporte a `safe-area` do iPhone e Telegram Desktop.
 - Visual isométrico em SVG procedural + canvas de fundo espacial (estrelas, nebulosas, planetas girando, meteoros).
@@ -203,7 +203,7 @@ Exemplo de saída do `npm run smoke`: 24 verificações passando e código de sa
 - **Regar:** toque em uma planta crescendo para usar 1 de água e reduzir o tempo restante (~18%), uma vez por planta.
 - **Colher:** quando a planta fica pronta (brilho + selo "Colher"), toque nela ou no botão **Colher tudo**. Você recebe moedas, XP, às vezes materiais e sementes extras.
 - **Energia e água:** regeneram com o tempo (1 de energia a cada 100 s, 1 de água a cada 120 s), continuam crescendo offline e podem ser recarregadas com gemas no painel **Ouro** (toque nas gemas do topo ou em **Ouro**).
-- **EVOLUIR:** aumenta a ilha de 9 → 16 → 25 → 36 → 49 → 64 terrenos, gastando moedas e materiais. A ilha cresce visualmente com animação.
+- **EVOLUIR:** aumenta a ilha de 9 → 16 → 25 → 35 terrenos (3×3 → 4×4 → 5×5 → 7×5), gastando moedas e materiais. A ilha cresce visualmente com animação.
 - **MUNDO:** viaje entre ilhas e compre novas: **Terra Nova**, **Forja Vulcânica**, **Geleira Nébula**, **Base Lunar**, **Jardim de Cristal** e **Ilha Galáctica** — cada uma com paleta, decorações, bônus de crescimento/rendimento e evolução próprios. Trocar de ilha não perde progresso.
 - **Loja Cósmica:** sementes, melhorias (oficinas), decorações e recursos (materiais e ilhas).
 - **Missões** (diárias e permanentes), **Presente Diário** (sequência de 7 dias), **Eventos Cósmicos** semanais, **Amigos** (presentes de 30 moedas e visitas às fazendas), **Ranking Galáctico** (global, semanal, riqueza, ilhas, colheitas) com perfis públicos e visitas.
@@ -266,7 +266,7 @@ Os arquivos de `shared/` são servidos em `/shared/*` para o navegador importar 
 - **Energia:** máx. 30 (+5 por nível do Painel Solar, +5 por nível de jogador); 1 a cada 100 s. Recarregar: 5 gemas.
 - **Água:** máx. 20 (+5 por nível do Tanque); 1 a cada 120 s. Recarregar: 3 gemas. Regar reduz ~18% do tempo restante.
 - **Gemas:** 1 gema = 500 moedas no Cofre de Ouro (`GEM_COIN_RATE * 20`). Subir de nível dá +2 gemas e enche a energia.
-- **Evolução da ilha:** 6 níveis → grades 3×3, 4×4, 5×5, 6×6, 7×7, 8×8; custo em moedas + materiais (`shared/config.js → EVOLUTIONS`). Ilhas mais avançadas têm multiplicador de custo próprio.
+- **Evolução da ilha:** 4 níveis → grades 3×3 (9 terrenos), 4×4 (16), 5×5 (25) e 7×5 (35); custo em moedas + materiais (`shared/config.js → EVOLUTIONS`). Ilhas mais avançadas têm multiplicador de custo próprio.
 - **Culturas:** 9 espécies em 4 raridades (comum, incomum, raro, épico), desbloqueadas por nível; cada uma tem preço de semente, tempo, venda, XP, sprite e drops de materiais.
 - **Crescimento:** baseado em timestamps (`plantedAt`, `readyAt`, `duration`); `tick()` e `plotStage()` calculam o progresso mesmo com o app fechado.
 - **Anti-duplicidade:** cada ação pode levar `clientId`; o servidor ignora repetições (guarda os 60 últimos ids).
