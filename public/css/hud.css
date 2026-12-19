@@ -315,11 +315,8 @@
   .rail-btn .ic { font-size: 19px; }
   .island-host { top: 50px; bottom: 58px; }
   .stage-fabs {
-    top: auto; bottom: 6px; left: 8px; right: 8px; transform: none;
-    flex-direction: row; justify-content: space-between; gap: 8px;
-    pointer-events: none;
+    top: auto; bottom: 6px; right: 6px; transform: none; flex-direction: row; gap: 8px;
   }
-  .stage-fabs .fab { pointer-events: auto; }
   .fab {
     width: auto; height: 46px; padding: 0 13px 0 7px; flex-direction: row; gap: 6px;
     border-radius: 16px; font-size: 11.5px;
@@ -363,38 +360,4 @@
   .nav-item .nav-ic .ic { font-size: 18px; }
   .nav-item span.nav-label { display: none; }
   .nav-item.active span.nav-label { display: block; }
-}
-
-/* Botões pixel art (imagens) — mesmo tamanho e posição de antes */
-.fab-evolve, .fab-world, .nav-item {
-  background-color: transparent !important;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-  box-shadow: none !important;
-  color: transparent !important;
-  text-shadow: none !important;
-  image-rendering: pixelated;
-}
-.fab-evolve { background-image: url('/assets/botoes/botao-evoluir.png'); }
-.fab-world { background-image: url('/assets/botoes/botao-mundo.png'); }
-.fab .fab-ic, .fab > span:not(.badge),
-.nav-item .nav-ic, .nav-item .nav-label { display: none !important; }
-.nav-item[data-nav="farm"] { background-image: url('/assets/botoes/botao-fazenda.png'); }
-.nav-item[data-nav="oficinas"] { background-image: url('/assets/botoes/botao-oficinas.png'); }
-.nav-item[data-nav="ouro"] { background-image: url('/assets/botoes/botao-ouro.png'); }
-.nav-item[data-nav="pedidos"] { background-image: url('/assets/botoes/botao-pedidos.png'); }
-.nav-item[data-nav="mercado"] { background-image: url('/assets/botoes/botao-mercado.png'); }
-.nav-item.active { filter: brightness(1.18) drop-shadow(0 0 6px rgba(190,120,255,.8)); }
-
-/* Correção botões pixel art: imagem inteira, sem corte nem esticar */
-.fab-evolve, .fab-world, .nav-item {
-  background-size: contain !important;
-}
-@media (max-width: 860px) {
-  .stage-fabs .fab {
-    width: 124px !important; height: 60px !important;
-    padding: 0 !important; flex: none;
-  }
-  .nav-item { height: 58px; }
 }
