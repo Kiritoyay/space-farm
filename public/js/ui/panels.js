@@ -22,8 +22,8 @@ import { INBOX } from '../core/inbox.js';
 import {
   icon, escapeHtml, formatTimeShort, formatNumber,
 } from '../core/utils.js';
-import { cropSprite, decorSprite, islandPreview } from '../game/sprites.js';
-import { buildStage, fitStage } from '../game/island.js';
+import { cropSprite, decorSprite } from '../game/sprites.js';
+import { buildStage, fitStage, islandPreview } from '../game/island.js';
 
 /* --------------------------------- Estado -------------------------------- */
 let current = null;
@@ -303,11 +303,11 @@ PANELS.evolve = (state, opts) => {
   const island = state.islands[islandId];
   const meta = ISLANDS[islandId];
   const evo = island.evolution;
-  const grid = evo + 2;
+  const shape = EVOLUTIONS[Math.min(MAX_EVOLUTION, Math.max(1, evo)) - 1];
   const maxed = evo >= MAX_EVOLUTION;
   const next = !maxed ? islandNextCost(state, islandId) : null;
-  const nextGrid = evo + 3;
-  const nextPlots = nextGrid * nextGrid;
+  const nextShape = !maxed ? EVOLUTIONS[evo] : null;
+  const nextPlots = nextShape ? nextShape.plots : shape.plots;
   const have = {
     coins: state.player.coins,
     alloy: state.inventory.materials.alloy || 0,
@@ -320,36 +320,34 @@ PANELS.evolve = (state, opts) => {
     <div class="evo-hero card" style="--wc:${meta.palette.glow}">
       <div class="evo-side">
         <span class="evo-label">Atual</span>
-        <span class="evo-grid">${grid}×${grid}</span>
-        <small>${grid * grid} terrenos</small>
+        <span class="evo-grid">${shape.cols}×${shape.rows}</span>
+        <small>${shape.plots} terrenos</small>
       </div>
       <div class="evo-arrow ${maxed ? 'hidden' : ''}">${icon('chevronRight')}</div>
       <div class="evo-side next ${maxed ? 'hidden' : ''}">
         <span class="evo-label">Próximo</span>
-        <span class="evo-grid">${nextGrid}×${nextGrid}</span>
+        <span class="evo-grid">${nextShape ? `${nextShape.cols}×${nextShape.rows}` : ''}</span>
         <small>${nextPlots} terrenos</small>
       </div>
-      ${maxed ? `<div class="evo-max"><span class="big">${icon('crown')}</span><b>${meta.name} está no nível máximo!</b><small>8×8 terrenos · 64 espaços de plantio</small></div>` : ''}
+      ${maxed ? `<div class="evo-max"><span class="big">${icon('crown')}</span><b>${meta.name} está no nível máximo!</b><small>${shape.cols}×${shape.rows} terrenos · ${shape.plots} espaços de plantio</small></div>` : ''}
       <div class="evo-island-name">${icon('globe')} ${meta.name} · Evolução ${evo}/${MAX_EVOLUTION}</div>
     </div>
-    <div class="evo-path">${Array.from({ length: MAX_EVOLUTION }, (_, i) => {
-    const lvl = i + 1;
-    const g = lvl + 2;
-    const stateCls = lvl < evo ? 'done' : lvl === evo ? 'current' : 'todo';
-    return `<div class="evo-step ${stateCls}"><i>${lvl < evo ? icon('check') : lvl}</i><b>${g}×${g}</b><small>${g * g}</small></div>`;
+    <div class="evo-path">${EVOLUTIONS.map((e) => {
+    const stateCls = e.level < evo ? 'done' : e.level === evo ? 'current' : 'todo';
+    return `<div class="evo-step ${stateCls}"><i>${e.level < evo ? icon('check') : e.level}</i><b>${e.cols}×${e.rows}</b><small>${e.plots}</small></div>`;
   }).join('')}</div>`;
 
   if (!maxed) {
-    body += `<div class="section-title">${icon('clipboard')} Requisitos para a próxima evolução <small>+${nextPlots - grid * grid} novos terrenos</small></div>
+    body += `<div class="section-title">${icon('clipboard')} Requisitos para a próxima evolução <small>+${nextPlots - shape.plots} novos terrenos</small></div>
       <div class="cost-list">
         ${costRow('coin', 'Moedas', have.coins, next.coins, '#ffd166')}
         ${costRow('alloy', 'Liga Estelar', have.alloy, next.alloy, '#9fd8ff')}
         ${costRow('crystal', 'Cristal Estelar', have.crystal, next.crystal, '#c9a8ff')}
         ${costRow('star', 'Nível do jogador', have.level, next.playerLevel, '#ff9ad5')}
       </div>
-      <p class="panel-note">${icon('sparkle')} Ao evoluir, a ilha cresce em uma explosão de energia estelar e os novos terrenos surgem com animação de construção.</p>`;
+      <p class="panel-note">${icon('sparkle')} Ao evoluir, a estação cresce em uma explosão de energia estelar e os novos terrenos surgem com animação de construção.</p>`;
   } else {
-    body += `<p class="panel-note">${icon('crown')} Sua ilha já é gigante! Continue evoluindo outras ilhas no Mundo.</p>`;
+    body += `<p class="panel-note">${icon('crown')} Sua estação já está no tamanho máximo! Continue evoluindo outras ilhas no Mundo.</p>`;
   }
 
   const foot = maxed
@@ -360,7 +358,7 @@ PANELS.evolve = (state, opts) => {
        </button>`;
 
   return sheet({
-    name: 'evolve', title: 'Evoluir Ilha', subtitle: `${meta.name} · ${grid * grid} terrenos`,
+    name: 'evolve', title: 'Evoluir Ilha', subtitle: `${meta.name} · ${shape.plots} terrenos`,
     iconName: 'upgrade', accent: 'gold', body, foot,
   });
 };
@@ -408,7 +406,7 @@ PANELS.world = (state) => {
         <div class="world-bonus">
           <span class="pill mint">${icon('leaf')} +${Math.round((meta.growth - 1) * 100)}% crescimento</span>
           <span class="pill gold">${icon('coin')} +${Math.round((meta.yield - 1) * 100)}% colheita</span>
-          ${owned ? `<span class="pill violet">${icon('sparkle')} Evolução ${state.islands[meta.id].evolution}/6</span>` : ''}
+          ${owned ? `<span class="pill violet">${icon('sparkle')} Evolução ${state.islands[meta.id].evolution}/${MAX_EVOLUTION}</span>` : ''}
         </div>
         ${owned ? '' : `<div class="world-cost">
           <span class="cost-chip ${coinsOk ? 'ok' : 'lack'}">${icon('coin')} ${formatNumber(meta.cost.coins)}</span>
@@ -1236,7 +1234,7 @@ const TUTORIAL_STEPS = [
   ['seed', 'Plante', 'Toque em um terreno vazio, escolha a semente e confirme o plantio. Cada plantio usa 1 de energia.'],
   ['droplet', 'Regue', 'Toque em uma planta crescendo para regar e acelerar o crescimento em 18%. Cada rega usa 1 de água.'],
   ['basket', 'Colha', 'Quando a planta brilhar em dourado, toque nela ou no botão “Colher tudo” para ganhar moedas, XP e materiais.'],
-  ['upgrade', 'Evolua a ilha', 'Use o botão EVOLUIR para ampliar a ilha: 9, 16, 25, 36, 49 e 64 terrenos, com animação de construção.'],
+  ['upgrade', 'Evolua a ilha', 'Use o botão EVOLUIR para ampliar a ilha: 9, 16, 25 e 35 terrenos, com animação de construção.'],
   ['globe', 'Explore o Mundo', 'No botão MUNDO você desbloqueia novas ilhas — cada uma com bônus, evolução e decorações próprios.'],
   ['gift', 'Missões, presentes e eventos', 'Complete missões diárias e permanentes, colete o presente diário e resgate eventos para ganhar moedas, gemas e XP.'],
   ['gold', 'Cofre de Ouro e Mercado', 'No Cofre você troca moedas por gemas, recarrega energia e água. No Mercado, vende e compra materiais.'],

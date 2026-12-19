@@ -6,9 +6,6 @@
 
 export const STATE_VERSION = 4;
 
-export const GRID_SIZES = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8 };
-export const MAX_EVOLUTION = 6;
-
 export const ENERGY_REGEN_MS = 100 * 1000; // 1 energia a cada 100s
 export const WATER_REGEN_MS = 120 * 1000;  // 1 água a cada 120s
 export const DAILY_COOLDOWN_MS = 22 * 60 * 60 * 1000;
@@ -93,9 +90,9 @@ export const ISLANDS = {
     cost: { coins: 0, crystal: 0 }, evolveMult: 1, growth: 1, yield: 1,
     desc: 'Uma ilha verde e acolhedora, cercada por um oceano de estrelas. Perfeita para começar.',
     palette: {
-      grass: '#6ee08a', grass2: '#3fae62', soil: '#8a5a3b', soil2: '#5b3a27',
-      rock: '#3a2c4e', rock2: '#241a33', glow: '#7cf2b0', accent: '#b8ffd9',
-      ambient: '#123b3a',
+      grass: '#6ee08a', grass2: '#3fae62', soil: '#583a5e', soil2: '#34223f',
+      rock: '#4a3f9a', rock2: '#241c58', glow: '#62e8ff', accent: '#d4f8ff',
+      ambient: '#182a5e',
     },
     decorTypes: ['tree', 'rock', 'tree', 'flower'],
   },
@@ -159,15 +156,15 @@ export const ISLANDS = {
 export const ISLAND_LIST = Object.values(ISLANDS);
 
 /* ------------------------------- Evoluções ------------------------------- */
-/* Custo base multiplicado por evolveMult da ilha.                              */
+/* A ilha começa com 9 terrenos (3×3) e cresce até 35 (7 colunas × 5 linhas).
+   O custo base é multiplicado pelo evolveMult da ilha.                      */
 export const EVOLUTIONS = [
-  { level: 1, grid: 3, plots: 9,  cost: { coins: 0,     alloy: 0,   crystal: 0 },  playerLevel: 1 },
-  { level: 2, grid: 4, plots: 16, cost: { coins: 800,   alloy: 5,   crystal: 0 },  playerLevel: 2 },
-  { level: 3, grid: 5, plots: 25, cost: { coins: 2600,  alloy: 12,  crystal: 3 },  playerLevel: 4 },
-  { level: 4, grid: 6, plots: 36, cost: { coins: 8000,  alloy: 30,  crystal: 8 },  playerLevel: 7 },
-  { level: 5, grid: 7, plots: 49, cost: { coins: 24000, alloy: 70,  crystal: 20 }, playerLevel: 11 },
-  { level: 6, grid: 8, plots: 64, cost: { coins: 60000, alloy: 150, crystal: 50 }, playerLevel: 16 },
+  { level: 1, rows: 3, cols: 3, plots: 9,  cost: { coins: 0,    alloy: 0,  crystal: 0 }, playerLevel: 1 },
+  { level: 2, rows: 4, cols: 4, plots: 16, cost: { coins: 800,  alloy: 5,  crystal: 0 }, playerLevel: 2 },
+  { level: 3, rows: 5, cols: 5, plots: 25, cost: { coins: 2600, alloy: 12, crystal: 3 }, playerLevel: 4 },
+  { level: 4, rows: 5, cols: 7, plots: 35, cost: { coins: 8000, alloy: 30, crystal: 8 }, playerLevel: 7 },
 ];
+export const MAX_EVOLUTION = EVOLUTIONS.length;
 
 /* ------------------------------- Melhorias ------------------------------- */
 export const UPGRADES = {
@@ -240,7 +237,7 @@ export const PERMANENT_MISSIONS = [
   { id: 'p_islands', title: 'Explorador de mundos', desc: 'Desbloqueie 2 ilhas',       metric: 'islands',  target: 2,    reward: { coins: 5000, gems: 20, xp: 400 } },
   { id: 'p_level',   title: 'Ascensão estelar',     desc: 'Alcance o nível 10',        metric: 'level',    target: 10,   reward: { coins: 3000, gems: 15, xp: 0 } },
   { id: 'p_rare',    title: 'Caçador de raridades', desc: 'Colha 10 plantas raras',    metric: 'rare',     target: 10,   reward: { coins: 2000, gems: 10, xp: 200, materials: { crystal: 25 } } },
-  { id: 'p_plots',   title: 'Fazenda infinita',     desc: 'Tenha 36 terrenos',         metric: 'plots',    target: 36,   reward: { coins: 4000, gems: 12, xp: 300 } },
+  { id: 'p_plots',   title: 'Fazenda infinita',     desc: 'Tenha 35 terrenos',         metric: 'plots',    target: 35,   reward: { coins: 4000, gems: 12, xp: 300 } },
 ];
 
 /* -------------------------------- Eventos -------------------------------- */
@@ -300,8 +297,13 @@ export function levelFromXp(totalXp) {
   return { level, xp: remaining, needed: xpToNext(level) };
 }
 
+export function shapeForEvolution(evolution) {
+  const lvl = Math.min(MAX_EVOLUTION, Math.max(1, Math.floor(evolution || 1)));
+  return EVOLUTIONS[lvl - 1];
+}
+
 export function gridForEvolution(evolution) {
-  return GRID_SIZES[Math.min(MAX_EVOLUTION, Math.max(1, evolution))];
+  return shapeForEvolution(evolution).cols;
 }
 
 export function islandCostForEvolution(island, level) {

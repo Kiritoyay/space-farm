@@ -9,7 +9,7 @@ import {
   UPGRADES, DECORATIONS, DAILY_MISSIONS, PERMANENT_MISSIONS, EVENTS,
   STARTING, MATERIALS, MARKET, RARITY, ENERGY_REGEN_MS, WATER_REGEN_MS,
   DAILY_COOLDOWN_MS, FRIEND_GIFT_COINS, ENERGY_GEM_REFILL, GEM_COIN_RATE,
-  BALANCE, xpToNext, gridForEvolution, islandCostForEvolution,
+  BALANCE, xpToNext, shapeForEvolution, islandCostForEvolution,
   upgradeCost, dailyKey, weekKey, MATERIAL_LIST,
 } from './config.js';
 
@@ -103,7 +103,8 @@ export function normalizeState(state, profile = {}) {
   // garante que todas as ilhas tenham a quantidade correta de terrenos
   for (const [id, island] of Object.entries(merged.islands)) {
     if (!island) continue;
-    const total = gridForEvolution(island.evolution || 1) ** 2;
+    island.evolution = Math.min(MAX_EVOLUTION, Math.max(1, Math.floor(island.evolution || 1)));
+    const total = shapeForEvolution(island.evolution).plots;
     if (!Array.isArray(island.plots)) island.plots = [];
     while (island.plots.length < total) island.plots.push(null);
     if (island.plots.length > total) island.plots.length = total;
@@ -155,7 +156,7 @@ export function unlockedIslands(state) {
 export function gridSize(state, islandId) {
   const island = state.islands[islandId];
   if (!island) return 0;
-  return gridForEvolution(island.evolution);
+  return shapeForEvolution(island.evolution).cols;
 }
 
 export function plotStage(plot, now = Date.now()) {
@@ -560,8 +561,8 @@ export function applyAction(prevState, action, now = Date.now()) {
       state.inventory.materials.alloy -= cost.alloy;
       state.inventory.materials.crystal -= cost.crystal;
 
-      const grid = gridForEvolution(next);
-      const total = grid * grid;
+      const shape = shapeForEvolution(next);
+      const total = shape.plots;
       const before = island.plots.length;
       while (island.plots.length < total) island.plots.push(null);
       island.evolution = next;
@@ -569,7 +570,8 @@ export function applyAction(prevState, action, now = Date.now()) {
       syncMaxPlots(state);
 
       events.push({
-        type: 'evolve', islandId, level: next, grid,
+        type: 'evolve', islandId, level: next, grid: shape.cols,
+        rows: shape.rows, cols: shape.cols, plots: shape.plots,
         added: total - before,
       });
       remember();
@@ -863,7 +865,7 @@ export function localLeaderboard(state, type = 'global') {
     const coins = Math.round(180000 / (i + 1.7) + 1200);
     const islands = Math.max(1, 6 - Math.floor(i / 4));
     const harvest = Math.round(4200 / (i + 1.4));
-    const plots = Math.max(9, 64 - i * 2);
+    const plots = Math.max(9, 35 - i);
     let value = level * 100;
     if (type === 'wealth') value = coins;
     else if (type === 'islands') value = islands;

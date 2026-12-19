@@ -7,7 +7,7 @@ export const INBOX = [
   },
   {
     id: 'tip_evolve', icon: 'upgrade', tag: 'Dica', title: 'Evolua sua ilha',
-    body: 'Use o botão EVOLUIR para expandir a ilha de 3×3 até 8×8 terrenos. Cada evolução deixa sua fazenda maior e mais bonita. Junte moedas, ligas e cristais para isso.',
+    body: 'Use o botão EVOLUIR para expandir a ilha de 3×3 (9 terrenos) até 7×5 (35 terrenos). Cada evolução deixa sua fazenda maior e mais bonita. Junte moedas, ligas e cristais para isso.',
   },
   {
     id: 'tip_world', icon: 'globe', tag: 'Dica', title: 'Novos mundos esperam por você',

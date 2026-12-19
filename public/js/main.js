@@ -18,8 +18,7 @@ import {
 } from './core/utils.js';
 import { SpaceBackground } from './game/background.js';
 import { fx } from './game/particles.js';
-import { mountIsland, renderIsland, tickIsland } from './game/island.js';
-import { islandPreview } from './game/sprites.js';
+import { mountIsland, renderIsland, tickIsland, islandPreview } from './game/island.js';
 import { renderChrome, tickChrome, setActiveNav } from './ui/hud.js';
 import {
   openPanel, closeModal, refreshPanel, handleTab, patchPanelOpts,
@@ -289,8 +288,9 @@ function reactEvent(ev) {
       fx.glow(cx, cy, '#ffe9a8', 240, 900);
       fx.confetti(54);
       fx.sparkle(cx, cy - 20, ['#ffd166', '#ffffff', '#5ee6ff'], 22, 190);
-      const total = ev.grid * ev.grid;
-      setTimeout(() => toast(`Ilha evoluída! Agora com ${ev.grid}×${ev.grid} terrenos (${total}) e +${ev.added} novos espaços.`, 'success'), 180);
+      const total = ev.plots || (ev.grid ? ev.grid * ev.grid : 0);
+      const shapeLabel = ev.cols && ev.rows ? `${ev.cols}×${ev.rows}` : `${ev.grid}×${ev.grid}`;
+      setTimeout(() => toast(`Ilha evoluída! Agora com ${shapeLabel} terrenos (${total}) e +${ev.added} novos espaços.`, 'success'), 180);
       break;
     }
 
@@ -482,7 +482,7 @@ function showDiscovery(islandId) {
       <button class="discovery-close" type="button" data-action="close-discovery" aria-label="Fechar">${icon('x')}</button>
       <span class="discovery-kicker">${icon('sparkle')} Nova ilha descoberta</span>
       <h2>${escapeHtml(meta.name)}</h2>
-      <div class="discovery-preview island-preview" style="--pp-glow:${pal.glow}">${islandPreview(meta, { size: 280 })}</div>
+      <div class="discovery-preview island-preview" style="--pp-glow:${pal.glow}">${islandPreview(meta, { size: 220 })}</div>
       <p class="discovery-desc">${escapeHtml(meta.desc)}</p>
       <div class="discovery-bonus">
         <span class="pill mint">${icon('leaf')} +${Math.round((meta.growth - 1) * 100)}% crescimento</span>

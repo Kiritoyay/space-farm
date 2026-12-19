@@ -300,49 +300,6 @@ export function decorType(id) {
   return DECORATIONS[id]?.type || 'rock';
 }
 
-/* --------------------------- Preview de ilha ---------------------------- */
-export function islandPreview(meta, { size = 180, active = false } = {}) {
-  const p = meta.palette;
-  const W = 200;
-  const H = 150;
-  const cx = W / 2;
-  const topY = 34;
-  const midY = 74;
-  const botY = 112;
-  const left = 22;
-  const right = 178;
-  const gid = `pv_${meta.id}`;
-  const tiles = [];
-  const n = 3;
-  for (let r = 0; r < n; r += 1) {
-    for (let c = 0; c < n; c += 1) {
-      const x = cx + (c - r) * 17;
-      const y = 62 + (c + r) * 8.5;
-      tiles.push(`<path d="M${x} ${y - 6} L${x + 15} ${y} L${x} ${y + 6} L${x - 15} ${y} Z" fill="${p.soil}" opacity=".9"/>`);
-    }
-  }
-  return `<svg class="island-preview-svg ${active ? 'active' : ''}" viewBox="0 0 ${W} ${H}" width="${size}" height="${(size * H) / W}" aria-hidden="true">
-    <defs>
-      <linearGradient id="${gid}_g" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${p.grass}"/><stop offset="1" stop-color="${p.grass2}"/>
-      </linearGradient>
-      <linearGradient id="${gid}_r" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${p.rock}"/><stop offset="1" stop-color="${p.rock2}"/>
-      </linearGradient>
-    </defs>
-    <ellipse cx="${cx}" cy="${botY + 26}" rx="66" ry="12" fill="${p.glow}" opacity=".16"/>
-    <path d="M${left} ${midY} L${cx} ${botY} L${right} ${midY} L${right - 18} ${midY + 10} L${cx + 34} ${botY + 14} L${cx} ${botY + 30} L${cx - 34} ${botY + 14} L${left + 18} ${midY + 10} Z" fill="url(#${gid}_r)"/>
-    <path d="M${left} ${midY} L${cx} ${topY} L${right} ${midY} L${cx} ${botY} Z" fill="url(#${gid}_g)"/>
-    <path d="M${left} ${midY} L${cx} ${botY} L${right} ${midY}" fill="none" stroke="${p.glow}" stroke-width="2" opacity=".7"/>
-    ${tiles.join('')}
-    <g fill="${p.accent}">
-      <circle cx="44" cy="70" r="2.2" opacity=".9"/>
-      <circle cx="158" cy="76" r="1.8" opacity=".8"/>
-      <circle cx="62" cy="96" r="1.6" opacity=".7"/>
-    </g>
-  </svg>`;
-}
-
 export function islandMeta(id) {
   return ISLANDS[id];
 }

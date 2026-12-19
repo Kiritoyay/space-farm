@@ -1,13 +1,15 @@
 /* Fazendeiros fictícios para dar vida ao ranking, amigos e visitas
    (usados no modo local e para preencher o ranking em servidores novos). */
 
-import { ISLAND_LIST, CROPS } from './config.js';
+import {
+  ISLAND_LIST, CROPS, EVOLUTIONS, MAX_EVOLUTION, shapeForEvolution,
+} from './config.js';
 
 const RAW = [
   // nome, emoji, nível, moedas, ilhas, colheitas, colheitasSemana, raras, terrenos
-  ['Nova', '🚀', 22, 96400, 5, 1280, 172, 148, 49],
-  ['Kai', '🧑‍🚀', 19, 74200, 4, 1045, 141, 96, 36],
-  ['Luna', '🌙', 17, 61800, 4, 920, 118, 74, 36],
+  ['Nova', '🚀', 22, 96400, 5, 1280, 172, 148, 35],
+  ['Kai', '🧑‍🚀', 19, 74200, 4, 1045, 141, 96, 35],
+  ['Luna', '🌙', 17, 61800, 4, 920, 118, 74, 35],
   ['Orion', '⭐', 16, 52300, 3, 812, 132, 61, 25],
   ['Vega', '☄️', 15, 48100, 3, 770, 96, 55, 25],
   ['Mira', '🪐', 14, 39900, 3, 688, 104, 48, 25],
@@ -27,7 +29,7 @@ const RAW = [
   ['Gaia', '🌱', 3, 3400, 1, 110, 28, 4, 9],
 ];
 
-const EVO_BY_PLOTS = { 9: 1, 16: 2, 25: 3, 36: 4, 49: 5, 64: 6 };
+const EVO_BY_PLOTS = Object.fromEntries(EVOLUTIONS.map((e) => [e.plots, e.level]));
 
 export const BOT_PLAYERS = RAW.map(([name, emoji, level, coins, islands, harvest, weeklyHarvest, rare, plots], i) => ({
   id: `bot_${i + 1}`,
@@ -54,18 +56,15 @@ const CROP_ROTATION = ['broto', 'alga', 'cogumelo', 'raiz', 'quartzo', 'cometa',
 export function botFarm(bot, islandId) {
   const now = Date.now();
   const evo = EVO_BY_PLOTS[bot.plots] || 3;
-  const grid = evo + 2;
-  const total = grid * grid;
   const islands = {};
   const owned = bot.islandsOwned && bot.islandsOwned.length ? bot.islandsOwned : ['terra'];
 
   owned.forEach((id, idx) => {
     const plots = [];
-    const ev = Math.max(1, Math.min(evo, 6 - (owned.length - 1 - idx) * 0));
-    const n = (ev + 2) ** 2;
+    const ev = Math.max(1, Math.min(evo, MAX_EVOLUTION - (owned.length - 1 - idx) * 0));
+    const shape = shapeForEvolution(ev);
+    const n = shape.plots;
     for (let i = 0; i < n; i += 1) {
-      const r = Math.floor(i / (ev + 2));
-      const c = i % (ev + 2);
       // alguns terrenos vazios nas bordas para parecer natural
       if ((i * 7 + idx * 3) % 11 === 0) { plots.push(null); continue; }
       const cropId = CROP_ROTATION[(i + idx * 2 + bot.level) % Math.min(CROP_ROTATION.length, 3 + Math.floor(bot.level / 5))];
