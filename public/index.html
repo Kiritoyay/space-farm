@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Space Farm — Fazenda Espacial</title>
+  <meta name="description" content="Space Farm: cultive ilhas flutuantes no espaço, evolua sua fazenda e desbloqueie mundos inteiros. Um jogo para Telegram Mini App.">
+  <meta name="theme-color" content="#07031a">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Space Farm">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/hud.css">
+  <link rel="stylesheet" href="./css/island.css">
+  <link rel="stylesheet" href="./css/panels.css">
+  <link rel="stylesheet" href="./css/social.css">
+</head>
+<body>
+  <!-- Fundo espacial animado -->
+  <div class="space-bg" aria-hidden="true">
+    <canvas id="stars"></canvas>
+    <div class="nebula n1"></div>
+    <div class="nebula n2"></div>
+    <div class="nebula n3"></div>
+    <div class="planet p1"><div class="p-body"><div class="p-bands"></div><div class="p-shine"></div></div></div>
+    <div class="planet p2"><div class="p-body"><div class="p-bands"></div><div class="p-shine"></div></div><div class="p-ring"></div></div>
+    <div class="planet p3"><div class="p-body"><div class="p-bands"></div><div class="p-shine"></div></div></div>
+    <div class="planet p4"><div class="p-body"><div class="p-bands"></div><div class="p-shine"></div></div></div>
+  </div>
+  <div class="space-vignette" aria-hidden="true"></div>
+
+  <!-- Aplicação -->
+  <div id="app">
+    <header id="hud" class="hud" aria-label="Informações do jogador"></header>
+
+    <main id="stage" class="stage" aria-label="Ilha espacial">
+      <div id="island-host" class="island-host"></div>
+
+      <button id="ready-chip" class="ready-chip hidden" type="button" data-action="harvest-all" aria-label="Colher todas as plantas prontas"></button>
+
+      <div class="stage-fabs">
+        <button class="fab fab-evolve" id="fab-evolve" type="button" data-action="open" data-panel="evolve" aria-label="Evoluir ilha">
+          <span class="fab-ic" id="fab-evolve-ic"></span>
+          <span>EVOLUIR</span>
+        </button>
+        <button class="fab fab-world" type="button" data-action="open" data-panel="world" aria-label="Mundo das ilhas">
+          <span class="fab-ic" id="fab-world-ic"></span>
+          <span>MUNDO</span>
+        </button>
+      </div>
+
+      <aside id="rail" class="rail" aria-label="Atalhos"></aside>
+    </main>
+
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Navegação principal">
+      <div class="nav-inner" id="nav-inner"></div>
+    </nav>
+  </div>
+
+  <!-- Camadas de interface -->
+  <div id="modal-root"></div>
+  <div id="fx-root" class="fx-root" aria-hidden="true"></div>
+  <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+
+  <!-- Tela de carregamento -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-orbit"><div class="loader-planet"></div></div>
+    <div class="loader-title">SPACE FARM</div>
+    <div class="loader-bar"><i></i></div>
+    <div class="loader-sub" id="loader-sub">Preparando a órbita...</div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#05030f;color:#fff;padding:24px;text-align:center;font-family:sans-serif">
+      Ative o JavaScript para jogar Space Farm 🚀
+    </div>
+  </noscript>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

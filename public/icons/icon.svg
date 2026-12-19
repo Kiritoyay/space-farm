@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Space Farm">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="78%">
+      <stop offset="0" stop-color="#2a1a66"/>
+      <stop offset="0.55" stop-color="#120a34"/>
+      <stop offset="1" stop-color="#05030f"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8ff7c6" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#5ee6ff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#5ee6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9af7b4"/>
+      <stop offset="1" stop-color="#35b56a"/>
+    </linearGradient>
+    <linearGradient id="rockL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a3a78"/>
+      <stop offset="1" stop-color="#1c1338"/>
+    </linearGradient>
+    <linearGradient id="rockR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#342960"/>
+      <stop offset="1" stop-color="#120c29"/>
+    </linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a5a3b"/>
+      <stop offset="1" stop-color="#4f3220"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#35c785"/>
+      <stop offset="1" stop-color="#b9ffe0"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ffe6a8"/>
+      <stop offset="0.55" stop-color="#ffb45c"/>
+      <stop offset="1" stop-color="#c95a8e"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ee6ff"/>
+      <stop offset="1" stop-color="#b992ff"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#02010a" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- fundo -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- estrelas -->
+  <g fill="#ffffff">
+    <circle cx="86" cy="96" r="3.2" opacity="0.9"/>
+    <circle cx="150" cy="54" r="2" opacity="0.6"/>
+    <circle cx="418" cy="84" r="2.8" opacity="0.85"/>
+    <circle cx="452" cy="168" r="2" opacity="0.5"/>
+    <circle cx="66" cy="212" r="2.2" opacity="0.6"/>
+    <circle cx="214" cy="84" r="1.8" opacity="0.55"/>
+    <circle cx="396" cy="228" r="1.8" opacity="0.5"/>
+    <path d="M128 138l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z" opacity="0.8"/>
+    <path d="M414 284l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" opacity="0.7"/>
+  </g>
+
+  <!-- planeta distante -->
+  <g opacity="0.95">
+    <circle cx="404" cy="116" r="34" fill="url(#planet)"/>
+    <ellipse cx="404" cy="118" rx="58" ry="15" fill="none" stroke="url(#ring)" stroke-width="7" opacity="0.85" transform="rotate(-18 404 118)"/>
+    <path d="M376 108c16 4 32 4 54-4" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.22" stroke-linecap="round"/>
+  </g>
+
+  <!-- brilho central -->
+  <ellipse cx="256" cy="300" rx="196" ry="170" fill="url(#glow)" filter="url(#soft)"/>
+
+  <!-- ilha flutuante -->
+  <g filter="url(#drop)">
+    <!-- rocha inferior -->
+    <path d="M96 312 L256 392 L416 312 L372 330 L352 398 L300 372 L276 452 L236 392 L196 420 L166 356 L128 380 Z" fill="url(#rockL)"/>
+    <path d="M256 392 L416 312 L372 330 L352 398 L300 372 L276 452 Z" fill="url(#rockR)" opacity="0.85"/>
+    <!-- paredes -->
+    <path d="M96 288 L256 368 L256 408 L112 322 Z" fill="#6e49b8" opacity="0.55"/>
+    <path d="M416 288 L256 368 L256 408 L400 322 Z" fill="#2d215c" opacity="0.9"/>
+    <!-- borda de terra -->
+    <path d="M88 282 L256 364 L424 282 L256 200 Z" fill="url(#grass)"/>
+    <!-- superfície -->
+    <path d="M110 280 L256 350 L402 280 L256 214 Z" fill="url(#soil)"/>
+    <path d="M110 280 L256 350 L402 280 L256 214 Z" fill="url(#grass)" opacity="0.82"/>
+    <!-- destaques -->
+    <path d="M256 214 L402 280 L256 350 L110 280 Z" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.22"/>
+    <ellipse cx="206" cy="262" rx="58" ry="18" fill="#ffffff" opacity="0.14"/>
+  </g>
+
+  <!-- broto brilhante -->
+  <g>
+    <ellipse cx="256" cy="286" rx="72" ry="24" fill="#7cf2b0" opacity="0.32" filter="url(#soft)"/>
+    <path d="M256 300 C252 268 254 240 262 212" fill="none" stroke="url(#leaf)" stroke-width="14" stroke-linecap="round"/>
+    <path d="M262 244 C224 240 198 216 190 184 C228 184 256 204 262 244Z" fill="url(#leaf)"/>
+    <path d="M262 226 C288 196 322 184 350 188 C336 218 306 236 262 232Z" fill="#7cf2b0"/>
+    <path d="M262 246 C236 236 218 220 204 200" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+    <!-- cascalho/sementes ao redor -->
+    <circle cx="206" cy="304" r="7" fill="#ffd166"/>
+    <circle cx="312" cy="300" r="6" fill="#5ee6ff"/>
+    <circle cx="256" cy="322" r="5" fill="#ff8ad8"/>
+  </g>
+
+  <!-- brilhos do broto -->
+  <g fill="#fff6cf">
+    <path d="M338 148l5 14 14 5-14 5-5 14-5-14-14-5 14-5 5-14Z"/>
+    <circle cx="174" cy="150" r="6" opacity="0.9"/>
+    <circle cx="356" cy="222" r="4.5" opacity="0.8"/>
+  </g>
+</svg>

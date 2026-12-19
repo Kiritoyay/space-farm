@@ -1,0 +1,392 @@
+/* =========================================================================
+   SPACE FARM — Ilha isométrica: plataforma, terrenos, plantas, decorações
+   ========================================================================= */
+
+.island-scale {
+  position: absolute; left: 50%; top: 50%;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(1);
+  will-change: transform;
+}
+
+.island-aura {
+  position: absolute; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none;
+  filter: blur(30px);
+  animation: auraPulse 6.5s ease-in-out infinite;
+  z-index: 0;
+}
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+}
+
+.island-platform {
+  position: absolute; left: 0; top: 0; z-index: 1;
+  overflow: visible;
+  filter: drop-shadow(0 26px 30px rgba(2, 1, 12, 0.55));
+  pointer-events: none;
+}
+
+/* Camadas */
+.plot-layer { position: absolute; inset: 0; z-index: 10; }
+.plant-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.decor-layer { position: absolute; inset: 0; pointer-events: none; }
+.decor-layer.back { z-index: 5; }
+.decor-layer.front { z-index: 30; }
+
+/* -------------------------------- Terrenos -------------------------------- */
+.plot {
+  position: absolute; width: 92px; height: 44px;
+  transform: translate(-50%, -50%);
+  padding: 0; border: 0; background: none;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.2, 1.4, 0.4, 1), filter 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.plot:hover { transform: translate(-50%, -50%) translateY(-3px) scale(1.04); filter: brightness(1.14); }
+.plot:active { transform: translate(-50%, -50%) scale(0.95); }
+
+.plot-rim {
+  position: absolute; inset: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.16) 34%, rgba(0, 0, 0, 0.42) 100%);
+  transition: background 0.25s;
+}
+.plot-soil {
+  position: absolute; inset: 3px 5px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: radial-gradient(ellipse at 38% 26%, color-mix(in srgb, var(--soil) 78%, #fff 12%), var(--soil) 48%, var(--soil2) 100%);
+  transition: filter 0.25s, opacity 0.25s;
+}
+.plot-soil::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(96deg, transparent 0 7px, rgba(0, 0, 0, 0.18) 7px 9px, transparent 9px 14px);
+  opacity: 0.6;
+}
+.plot.empty .plot-soil { opacity: 0.72; }
+.plot.planted .plot-rim { background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 36%, rgba(0, 0, 0, 0.5)); }
+.plot.watered .plot-soil { filter: brightness(0.8) saturate(1.2); }
+.plot.watered .plot-rim { background: linear-gradient(135deg, rgba(180, 240, 255, 0.7), rgba(110, 200, 255, 0.3) 40%, rgba(0, 0, 0, 0.4)); }
+
+.plot-plus {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: rgba(255, 255, 255, 0.55);
+  transition: color 0.2s, transform 0.2s;
+}
+.plot-plus .ic { width: 17px; height: 17px; stroke-width: 2.6; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); }
+.plot.empty:hover .plot-plus { color: #fff; transform: scale(1.2); }
+.plot.empty .plot-rim { animation: emptyPulse 3.8s ease-in-out infinite; }
+@keyframes emptyPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
+
+.plot-wet {
+  position: absolute; right: 12px; top: 9px; width: 9px; height: 12px;
+  background: linear-gradient(180deg, #d6f7ff, #58c9ff);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  box-shadow: 0 0 8px rgba(100, 210, 255, 0.9);
+  animation: wetBob 1.8s ease-in-out infinite;
+}
+@keyframes wetBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+.plot.ready { filter: drop-shadow(0 0 10px rgba(255, 210, 100, 0.85)); }
+.plot.ready .plot-rim {
+  background: linear-gradient(135deg, #fffbe0 0%, #ffd166 46%, #ff9f43 100%);
+  animation: readyGlow 1.5s ease-in-out infinite;
+}
+@keyframes readyGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
+}
+
+.plot-new {
+  animation: plotPop 0.72s cubic-bezier(0.2, 1.5, 0.35, 1) backwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes plotPop {
+  0% { opacity: 0; scale: 0.1; filter: brightness(2.6); }
+  60% { opacity: 1; scale: 1.16; filter: brightness(1.5); }
+  100% { opacity: 1; scale: 1; filter: brightness(1); }
+}
+
+/* --------------------------------- Plantas -------------------------------- */
+.plant { position: absolute; width: 0; height: 0; pointer-events: none; }
+
+.plant-sprite {
+  position: absolute; left: -48px; bottom: -4px;
+  width: 96px; height: 96px;
+  transform-origin: 50% 92%;
+  animation: plantSway 5.8s ease-in-out infinite;
+  animation-delay: var(--pdelay, 0s);
+  filter: drop-shadow(0 7px 6px rgba(0, 0, 0, 0.28));
+  will-change: transform;
+}
+.plant-sprite svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+@keyframes plantSway {
+  0%, 100% { transform: rotate(-2.4deg) translateY(0); }
+  50% { transform: rotate(2.4deg) translateY(-2px); }
+}
+
+.plant-sprite.pop { animation: plantPop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes plantPop {
+  0% { scale: 0.5; }
+  55% { scale: 1.16; }
+  100% { scale: 1; }
+}
+
+.plant.ready .plant-sprite:not(.pop) {
+  animation: readyBounce 1.6s ease-in-out infinite;
+  animation-delay: var(--pdelay, 0s);
+  filter: drop-shadow(0 0 12px rgba(255, 230, 150, 0.55)) drop-shadow(0 8px 7px rgba(0, 0, 0, 0.3));
+}
+@keyframes readyBounce {
+  0%, 100% { transform: rotate(-2.6deg) translateY(0) scale(1); }
+  50% { transform: rotate(2.6deg) translateY(-6px) scale(1.05); }
+}
+
+.plant-badge {
+  position: absolute; left: 0; bottom: 94px;
+  transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 900; color: #fff; white-space: nowrap;
+  background: rgba(10, 6, 28, 0.82);
+  border: 1px solid rgba(160, 140, 255, 0.34);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.38);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+.plant[data-stage="0"] .plant-badge { bottom: 42px; }
+.plant[data-stage="1"] .plant-badge { bottom: 66px; }
+.plant[data-stage="2"] .plant-badge { bottom: 90px; }
+
+.plant-badge.is-ready {
+  bottom: 98px; padding: 4px 11px 4px 8px;
+  font-family: var(--font-display); font-size: 12.5px; color: #43230a;
+  background: linear-gradient(180deg, #fff0b8, #ffc857 58%, #ffab35);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 0 #b06c12, 0 8px 18px rgba(255, 170, 60, 0.45);
+  animation: readyBadge 1.35s ease-in-out infinite;
+}
+.plant-badge.is-ready .ic { font-size: 14px; }
+@keyframes readyBadge {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  50% { transform: translateX(-50%) translateY(-4px) scale(1.06); }
+}
+
+.plant-badge.pop { animation: bump 0.42s cubic-bezier(0.2, 1.4, 0.4, 1); }
+
+.plant-drop {
+  position: absolute; left: 18px; bottom: 56px; width: 10px; height: 13px;
+  background: linear-gradient(180deg, #d6f7ff, #58c9ff);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  box-shadow: 0 0 10px rgba(100, 210, 255, 0.9);
+  animation: floatBlob 2.2s ease-in-out infinite;
+}
+@keyframes floatBlob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+
+/* Brilho e cintilância dentro dos sprites SVG */
+.sprite-glow { animation: spriteGlow 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spriteGlow {
+  0%, 100% { opacity: 0.16; transform: scale(0.9); }
+  50% { opacity: 0.4; transform: scale(1.12); }
+}
+.sprite-sparkles { animation: sparkleTwinkle 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.86) rotate(-4deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(4deg); }
+}
+
+/* ------------------------------- Decorações ------------------------------- */
+.decor {
+  position: absolute; width: 92px; height: 92px;
+  transform: translate(-50%, -90%);
+  filter: drop-shadow(0 9px 8px rgba(0, 0, 0, 0.32));
+}
+.decor svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.decor-float { animation: floatY 5.2s ease-in-out infinite; }
+.bubble { animation: bubbleFloat 2.4s ease-in-out infinite; }
+@keyframes bubbleFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+.float-rock { animation: floatRock 6.5s ease-in-out infinite; }
+@keyframes floatRock {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.hang-crystal { animation: crystalBob 5.5s ease-in-out infinite; }
+@keyframes crystalBob {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+.vine-orb { animation: sparkleTwinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* --------------------------- Animação de evolução ------------------------- */
+.island-scale.evolving { animation: islandEvolve 2.3s cubic-bezier(0.2, 0.85, 0.3, 1) both; }
+@keyframes islandEvolve {
+  0% { scale: 0.86; filter: brightness(1.9) saturate(1.4); }
+  30% { scale: 1.08; filter: brightness(1.5) saturate(1.25); }
+  55% { scale: 0.97; filter: brightness(1.18); }
+  78% { scale: 1.025; filter: brightness(1.06); }
+  100% { scale: 1; filter: brightness(1); }
+}
+.island-scale.evolving .island-aura { animation: evolveAura 2.4s ease-out both; }
+@keyframes evolveAura {
+  0% { opacity: 0.4; filter: blur(30px) brightness(1); }
+  35% { opacity: 1; filter: blur(26px) brightness(2.4); }
+  100% { opacity: 0.85; filter: blur(30px) brightness(1); }
+}
+
+/* ------------------------------- Palco de visita -------------------------- */
+.visit-stage {
+  position: relative; width: 100%;
+  height: clamp(260px, 46vh, 400px);
+  border-radius: 22px; overflow: hidden;
+  background:
+    radial-gradient(80% 70% at 50% 44%, rgba(70, 50, 160, 0.5), transparent 70%),
+    linear-gradient(180deg, #0e0a2a, #080518);
+  border: 1px solid var(--stroke);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+}
+.visit-stage .island-scale { pointer-events: none; }
+.visit-stage .plot { pointer-events: none; cursor: default; }
+.visit-stage .plot.empty .plot-plus { display: none; }
+.visit-stage::before, .visit-stage::after {
+  content: ''; position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: #fff; box-shadow: 40px 30px 0 #cfe4ff, 120px 80px 0 #fff, 220px 20px 0 #ffe9b0, 300px 120px 0 #cfe4ff, 80px 190px 0 #fff, 260px 200px 0 #d9c8ff, 340px 40px 0 #fff, 170px 150px 0 #bde8ff;
+  opacity: 0.7; animation: sparkleTwinkle 3s ease-in-out infinite;
+}
+.visit-stage::before { left: 6%; top: 8%; }
+.visit-stage::after { right: 8%; bottom: 10%; opacity: 0.45; animation-delay: -1.4s; }
+
+/* Mini prévia de ilha (loja Mundo / cartões) */
+.island-preview {
+  position: relative; display: grid; place-items: center;
+  border-radius: 18px; overflow: hidden;
+  background: radial-gradient(70% 70% at 50% 54%, color-mix(in srgb, var(--pp-glow, #8b6cff) 34%, transparent), transparent 72%), linear-gradient(180deg, #130d36, #090620);
+  border: 1px solid var(--stroke);
+}
+.island-preview > svg { display: block; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45)); animation: floatY 6s ease-in-out infinite; }
+
+/* -------------------------- Descoberta de ilha ---------------------------- */
+.discovery {
+  position: fixed; inset: 0; z-index: 88;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.35s ease both;
+}
+.discovery-backdrop {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(50, 30, 130, 0.82), rgba(4, 2, 14, 0.95) 72%);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.discovery-rays {
+  position: absolute; left: 50%; top: 40%; width: 150vmax; height: 150vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.09) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  animation: spin 40s linear infinite;
+  pointer-events: none;
+}
+.discovery-card {
+  position: relative; z-index: 2;
+  width: min(460px, 100%);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 26px 22px 22px;
+  border-radius: 30px;
+  animation: discoveryIn 0.7s cubic-bezier(0.2, 1.1, 0.3, 1.05) both;
+}
+@keyframes discoveryIn {
+  0% { opacity: 0; transform: translateY(30px) scale(0.84); filter: blur(8px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.discovery-kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-weight: 900; font-size: 11.5px; letter-spacing: 2.4px; text-transform: uppercase;
+  color: #ffe08a; text-shadow: 0 0 16px rgba(255, 210, 100, 0.7);
+  margin-bottom: 8px;
+  animation: fadeIn 0.6s 0.3s both;
+}
+.discovery-card h2 {
+  font-size: clamp(28px, 7vw, 40px); font-weight: 800; line-height: 1.05;
+  background: linear-gradient(180deg, #ffffff, #cdbcff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(120, 90, 255, 0.5));
+  animation: fadeIn 0.6s 0.4s both;
+}
+.discovery-preview {
+  position: relative; width: min(280px, 78vw); margin: 6px auto 4px;
+  animation: discoveryFloat 5s ease-in-out infinite, fadeIn 0.7s 0.25s both;
+}
+@keyframes discoveryFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
+}
+.discovery-preview svg { width: 100%; height: auto; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55)); }
+.discovery-desc { color: var(--muted); font-weight: 700; font-size: 14px; margin: 8px 0 14px; max-width: 340px; animation: fadeIn 0.6s 0.55s both; }
+.discovery-bonus {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px;
+  animation: fadeIn 0.6s 0.65s both;
+}
+.discovery-card .btn { animation: fadeIn 0.6s 0.8s both; }
+.discovery-close {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center;
+  color: var(--muted); background: rgba(10, 6, 28, 0.5); border: 1px solid var(--stroke);
+  transition: transform 0.12s, color 0.15s, background 0.15s;
+}
+.discovery-close:hover { color: #fff; background: rgba(255, 107, 129, 0.24); }
+.discovery-close:active { transform: scale(0.9); }
+.discovery-card.card {
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--dc, #8b6cff) 34%, transparent), transparent 62%),
+    linear-gradient(180deg, rgba(31, 24, 66, 0.95), rgba(13, 9, 32, 0.975));
+  border-color: rgba(168, 148, 255, 0.38);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.65), 0 0 90px color-mix(in srgb, var(--dc, #8b6cff) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+.discovery-preview.island-preview {
+  border-radius: 22px; padding: 6px;
+  background:
+    radial-gradient(70% 70% at 50% 54%, color-mix(in srgb, var(--dc, #8b6cff) 34%, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(19, 13, 54, 0.7), rgba(8, 5, 24, 0.7));
+  border: 1px solid color-mix(in srgb, var(--dc, #8b6cff) 36%, transparent);
+}
+.discovery-preview.island-preview svg { animation: none; }
+.discovery-card .btn { min-width: 230px; }
+
+/* ------------------- Acessibilidade: reduzir animações -------------------- */
+html[data-reduced="1"] .decor,
+html[data-reduced="1"] .island-aura,
+html[data-reduced="1"] .float-rock,
+html[data-reduced="1"] .vine-orb,
+html[data-reduced="1"] .hang-crystal,
+html[data-reduced="1"] .ambient-fx,
+html[data-reduced="1"] .plant,
+html[data-reduced="1"] .plant-sprite,
+html[data-reduced="1"] .plant-badge,
+html[data-reduced="1"] .plot.empty .plot-plus,
+html[data-reduced="1"] .plot.ready .plot-rim,
+html[data-reduced="1"] .plot.watered .plot-wet,
+html[data-reduced="1"] .island-preview > svg,
+html[data-reduced="1"] .discovery-rays,
+html[data-reduced="1"] .discovery-preview,
+html[data-reduced="1"] .island-scale.evolving,
+html[data-reduced="1"] .island-scale.evolving .island-aura,
+html[data-reduced="1"] .plot-new {
+  animation: none !important;
+}
+html[data-reduced="1"] .discovery-card,
+html[data-reduced="1"] .discovery-kicker,
+html[data-reduced="1"] .discovery-card h2,
+html[data-reduced="1"] .discovery-desc,
+html[data-reduced="1"] .discovery-bonus,
+html[data-reduced="1"] .discovery-card .btn { animation-duration: 0.01ms !important; animation-delay: 0s !important; }

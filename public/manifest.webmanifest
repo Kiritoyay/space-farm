@@ -1,0 +1,22 @@
+{
+  "name": "Space Farm — Fazenda Espacial",
+  "short_name": "Space Farm",
+  "description": "Cultive ilhas flutuantes no espaço, evolua sua fazenda de 9 até 64 terrenos e desbloqueie mundos inteiros.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05030f",
+  "theme_color": "#07031a",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

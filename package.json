@@ -1,0 +1,23 @@
+{
+  "name": "space-farm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Space Farm — jogo de fazenda espacial para Telegram Mini App",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "bot": "node bot/bot.js",
+    "bot:webhook": "node bot/bot.js --webhook",
+    "smoke": "node scripts/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.11.5"
+  }
+}
