@@ -386,3 +386,15 @@
 .nav-item[data-nav="pedidos"] { background-image: url('/assets/botoes/botao-pedidos.png'); }
 .nav-item[data-nav="mercado"] { background-image: url('/assets/botoes/botao-mercado.png'); }
 .nav-item.active { filter: brightness(1.18) drop-shadow(0 0 6px rgba(190,120,255,.8)); }
+
+/* Correção botões pixel art: imagem inteira, sem corte nem esticar */
+.fab-evolve, .fab-world, .nav-item {
+  background-size: contain !important;
+}
+@media (max-width: 860px) {
+  .stage-fabs .fab {
+    width: 124px !important; height: 60px !important;
+    padding: 0 !important; flex: none;
+  }
+  .nav-item { height: 58px; }
+}
