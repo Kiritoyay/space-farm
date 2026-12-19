@@ -249,7 +249,19 @@ app.get('/api/bot/status', (req, res) => {
 });
 
 /* -------------------------------- Estático ------------------------------- */
-const staticOpts = { maxAge: isProd ? '1h' : 0, etag: true };
+const staticOpts = {
+  maxAge: 0,
+  etag: true,
+  setHeaders: (res, filePath) => {
+    if (/\.(html|js|css)$/.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    } else {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  },
+};
 app.use('/shared', express.static(path.join(root, 'shared'), staticOpts));
 app.use(express.static(path.join(root, 'public'), staticOpts));
 

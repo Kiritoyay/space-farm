@@ -296,7 +296,7 @@ function stationMarkup(lay, pal, id, { preview = false } = {}) {
     const imgY = midY - imgH * 0.46;
     return `
       <ellipse cx="${fieldCx}" cy="${(midY + lay.gridH / 2 + 120).toFixed(1)}" rx="${(lay.gridW * 0.42).toFixed(1)}" ry="30" fill="${pal.glow}" opacity=".14" class="dome-glow"/>
-      <image href="/assets/nave-space-farm-animada.webp" x="${imgX.toFixed(1)}" y="${imgY.toFixed(1)}" width="${imgW.toFixed(1)}" height="${imgH.toFixed(1)}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>
+      <image href="/assets/nave-space-farm-animada.webp?v=3" x="${imgX.toFixed(1)}" y="${imgY.toFixed(1)}" width="${imgW.toFixed(1)}" height="${imgH.toFixed(1)}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>
       ${floatRockSVG(left + 30, hullTop + 60, 0.65, 0.2, pal)}
       ${floatRockSVG(right - 30, hullTop + 70, 0.55, 1.3, pal, -1)}
       ${floatRockSVG(left - 2, midY + 70, 0.5, 0.7, pal)}
