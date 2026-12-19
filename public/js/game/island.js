@@ -228,6 +228,21 @@ function engineSVG(x, y, rot, pal, id) {
   </g>`;
 }
 
+/* Cone de luz dos propulsores — o feixe triangular que aparece na referência. */
+function thrusterBeamSVG(x, y, pal, id, { s = 1, delay = 0 } = {}) {
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})">
+    <ellipse cx="0" cy="0" rx="15" ry="5.5" fill="${pal.rock2}" stroke="${pal.glow}" stroke-width="1.2" stroke-opacity=".55"/>
+    <ellipse cx="0" cy="1" rx="8" ry="3" fill="${pal.glow}" class="thruster-core" style="animation-delay:${delay}s"/>
+    <path d="M -7 2 L 7 2 L 24 88 L -24 88 Z" fill="url(#${id}-cone)" class="thruster-cone" style="animation-delay:${delay}s"/>
+    <path d="M -3 2 L 3 2 L 9 62 L -9 62 Z" fill="url(#${id}-cone2)" class="thruster-cone2" style="animation-delay:${delay}s"/>
+    <g class="thruster-motes">
+      <circle cx="-9" cy="24" r="2" fill="${pal.accent}"/>
+      <circle cx="7" cy="42" r="1.4" fill="${pal.glow}"/>
+      <circle cx="-3" cy="60" r="1.1" fill="${pal.accent}"/>
+    </g>
+  </g>`;
+}
+
 function portalSVG(lay, pal, id) {
   const x = lay.fieldCx;
   const y = lay.hullBottom + 18;
@@ -238,6 +253,8 @@ function portalSVG(lay, pal, id) {
     <path d="M -13 -14 H 13 M -14 -4 H 14 M -15 6 H 15" stroke="#fff" stroke-width="1.4" opacity=".32"/>
     <path d="M -24 22 H 24 M -18 30 H 18 M -10 38 H 10" stroke="${pal.glow}" stroke-width="2.6" opacity=".6" stroke-linecap="round" class="neon-line"/>
     <circle cx="0" cy="-8" r="28" fill="${pal.glow}" opacity=".14" class="dome-glow"/>
+    <circle cx="0" cy="-6" r="27" fill="none" stroke="${pal.accent}" stroke-width="2.2" opacity=".55" class="portal-ring"/>
+    <circle cx="0" cy="-6" r="27" fill="none" stroke="${pal.glow}" stroke-width="1.4" opacity=".45" class="portal-ring" style="animation-delay:-1.1s"/>
     <circle cx="-32" cy="14" r="2.2" fill="${pal.accent}" class="blink"/>
     <circle cx="32" cy="14" r="2.2" fill="${pal.accent}" class="blink" style="animation-delay:-.9s"/>
   </g>`;
@@ -325,6 +342,10 @@ function stationMarkup(lay, pal, id, { preview = false } = {}) {
     });
   });
 
+  // luzes que percorrem o contorno do convés
+  const hullSweeps = `<path d="${topD}" pathLength="100" fill="none" stroke="${pal.accent}" stroke-width="3.2" stroke-linecap="round" class="hull-sweep"/>
+    <path d="${topD}" pathLength="100" fill="none" stroke="${pal.glow}" stroke-width="2.2" stroke-linecap="round" class="hull-sweep" style="animation-delay:-3.6s"/>`;
+
   // janelas nas paredes laterais
   const wallDots = [];
   [0.14, 0.3, 0.46, 0.62, 0.78].forEach((t) => {
@@ -409,6 +430,16 @@ function stationMarkup(lay, pal, id, { preview = false } = {}) {
         <stop offset="0.45" stop-color="${pal.glow}" stop-opacity=".82"/>
         <stop offset="1" stop-color="${pal.glow}" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="${id}-cone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${pal.accent}" stop-opacity=".62"/>
+        <stop offset="0.38" stop-color="${pal.glow}" stop-opacity=".34"/>
+        <stop offset="1" stop-color="${pal.glow}" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="${id}-cone2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".8"/>
+        <stop offset="0.32" stop-color="${pal.accent}" stop-opacity=".6"/>
+        <stop offset="1" stop-color="${pal.glow}" stop-opacity="0"/>
+      </linearGradient>
       <linearGradient id="${id}-portal" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="${pal.accent}"/>
         <stop offset="1" stop-color="${pal.glow}" stop-opacity=".35"/>
@@ -440,6 +471,7 @@ function stationMarkup(lay, pal, id, { preview = false } = {}) {
       <ellipse cx="${(fieldCx + hullHalfW * 0.45).toFixed(1)}" cy="${(midY + hullHalfH * 0.22).toFixed(1)}" rx="${(hullHalfW * 0.5).toFixed(1)}" ry="${(hullHalfH * 0.4).toFixed(1)}" fill="${pal.glow}" opacity=".05"/>
       ${seams.join('')}
       ${edgeStrips.join('')}
+      ${hullSweeps}
     </g>
     <path d="${innerD}" fill="none" stroke="${pal.accent}" stroke-width="1.1" opacity=".28"/>
     <path d="${lipD}" fill="none" stroke="${pal.glow}" stroke-width="2" opacity=".55"/>
@@ -469,6 +501,10 @@ function stationMarkup(lay, pal, id, { preview = false } = {}) {
     ${crystalSVG(crystX, crystY, pal)}
     ${engineSVG(engLx, engLy, -20, pal, id)}
     ${engineSVG(engRx, engRy, 20, pal, id)}
+    ${thrusterBeamSVG(engLx, engLy + 24, pal, id, { s: 1, delay: 0 })}
+    ${thrusterBeamSVG(engRx, engRy + 24, pal, id, { s: 1, delay: -0.9 })}
+    ${thrusterBeamSVG(fieldCx - hullHalfW * 0.24, keelY + 30, pal, id, { s: 0.55, delay: -0.45 })}
+    ${thrusterBeamSVG(fieldCx + hullHalfW * 0.24, keelY + 30, pal, id, { s: 0.55, delay: -1.35 })}
     ${portalSVG(lay, pal, id)}
 
     ${floatRockSVG(left - 6, midY + 40, 0.55, 0.7, pal)}
@@ -541,7 +577,7 @@ export function buildStage(state, islandId, { prevCount = 0 } = {}) {
     const delay = isNew ? (i - prevCount) * 34 : 0;
     plotsHtml += `<button class="plot ${plot ? 'planted' : 'empty'} ${stage === 3 ? 'ready' : ''} ${plot?.watered && stage < 3 ? 'watered' : ''} ${isNew ? 'plot-new' : ''}"
       data-action="plot" data-plot="${i}" type="button"
-      style="left:${x.toFixed(1)}px; top:${y.toFixed(1)}px; z-index:${10 + (r + c)}; --d:${delay}ms"
+      style="left:${x.toFixed(1)}px; top:${y.toFixed(1)}px; z-index:${10 + (r + c)}; --d:${delay}ms; --sheen:${((i * 0.37) % 4).toFixed(2)}s"
       aria-label="Terreno ${i + 1}${plot ? ` — ${CROPS[plot.cropId]?.name || ''}` : ' vazio'}">
       <span class="plot-rim"></span>
       <span class="plot-soil"></span>
@@ -599,8 +635,8 @@ export function fitStage(root) {
     const cw = host.clientWidth;
     const ch = host.clientHeight;
     if (!cw || !ch) return;
-    const scale = Math.min((cw - 6) / W, (ch - 6) / H);
-    el.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+    const scale = Math.min((cw - 16) / W, (ch - 16) / H);
+    el.style.setProperty('--fit', scale.toFixed(4));
   });
 }
 

@@ -5,8 +5,14 @@
 .island-scale {
   position: absolute; left: 50%; top: 50%;
   transform-origin: center center;
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+  animation: islandHover 14s ease-in-out infinite;
   will-change: transform;
+}
+@keyframes islandHover {
+  0%, 12% { transform: translate(-50%, -50%) scale(var(--fit, 1)) translateY(0); }
+  24%, 48% { transform: translate(-50%, -50%) scale(var(--fit, 1)) translateY(-7px); }
+  60%, 100% { transform: translate(-50%, -50%) scale(var(--fit, 1)) translateY(0); }
 }
 
 .island-aura {
@@ -66,6 +72,26 @@
   transform-box: fill-box; transform-origin: center;
   animation: sparkleTwinkle 3.4s ease-in-out infinite;
 }
+.thruster-cone {
+  transform-box: fill-box; transform-origin: center top;
+  animation: thrusterCone 1.9s ease-in-out infinite;
+}
+.thruster-cone2 {
+  transform-box: fill-box; transform-origin: center top;
+  animation: thrusterCone 1.25s ease-in-out infinite reverse;
+}
+.thruster-motes circle {
+  transform-box: fill-box; transform-origin: center;
+  opacity: 0;
+  animation: thrusterMote 2.3s linear infinite;
+}
+.thruster-motes circle:nth-child(2) { animation-delay: 0.7s; }
+.thruster-motes circle:nth-child(3) { animation-delay: 1.4s; }
+.hull-sweep { stroke-dasharray: 16 84; animation: hullSweep 7s linear infinite; }
+.portal-ring {
+  transform-box: fill-box; transform-origin: center;
+  animation: portalRing 2.6s ease-out infinite;
+}
 
 @keyframes neonPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 @keyframes beamPulse {
@@ -93,6 +119,20 @@
   100% { opacity: 0; transform: scale(1.55); }
 }
 @keyframes holoSpin { to { transform: rotate(360deg); } }
+@keyframes thrusterCone {
+  0%, 100% { opacity: 0.5; transform: scaleY(0.9) scaleX(1.03); }
+  50% { opacity: 0.92; transform: scaleY(1.1) scaleX(0.93); }
+}
+@keyframes thrusterMote {
+  0% { transform: translateY(-8px); opacity: 0; }
+  18% { opacity: 0.9; }
+  100% { transform: translateY(36px); opacity: 0; }
+}
+@keyframes hullSweep { to { stroke-dashoffset: -100; } }
+@keyframes portalRing {
+  0% { opacity: 0.55; transform: scale(0.72); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
 
 /* Camadas */
 .plot-layer { position: absolute; inset: 0; z-index: 10; }
@@ -138,6 +178,19 @@
   content: ''; position: absolute; inset: 0;
   background: repeating-linear-gradient(96deg, transparent 0 7px, rgba(0, 0, 0, 0.2) 7px 9px, transparent 9px 14px);
   opacity: 0.55;
+}
+.plot-soil::before {
+  content: ''; position: absolute; inset: -40% -15%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.16) 50%, transparent 62%);
+  transform: translateX(-130%);
+  animation: soilSheen 5.4s ease-in-out infinite;
+  animation-delay: var(--sheen, 0s);
+  pointer-events: none;
+}
+@keyframes soilSheen {
+  0%, 52% { transform: translateX(-130%); opacity: 0; }
+  58% { opacity: 0.9; }
+  88%, 100% { transform: translateX(130%); opacity: 0; }
 }
 .plot.empty .plot-soil { opacity: 0.82; }
 .plot.empty .plot-rim { animation: plotNeon 3.4s ease-in-out infinite; }
@@ -460,6 +513,7 @@
 
 /* ------------------- Acessibilidade: reduzir animações -------------------- */
 html[data-reduced="1"] .decor,
+html[data-reduced="1"] .island-scale,
 html[data-reduced="1"] .island-aura,
 html[data-reduced="1"] .float-rock,
 html[data-reduced="1"] .vine-orb,
@@ -484,6 +538,11 @@ html[data-reduced="1"] .energy-dash,
 html[data-reduced="1"] .dome-glow,
 html[data-reduced="1"] .signal-ring,
 html[data-reduced="1"] .holo-ring,
+html[data-reduced="1"] .thruster-cone,
+html[data-reduced="1"] .thruster-cone2,
+html[data-reduced="1"] .thruster-motes circle,
+html[data-reduced="1"] .hull-sweep,
+html[data-reduced="1"] .portal-ring,
 html[data-reduced="1"] .station-sparkles circle,
 html[data-reduced="1"] .island-preview > svg,
 html[data-reduced="1"] .discovery-rays,
@@ -495,6 +554,7 @@ html[data-reduced="1"] .island-scale.evolving .neon-line,
 html[data-reduced="1"] .plot-new {
   animation: none !important;
 }
+html[data-reduced="1"] .plot-soil::before { animation: none !important; }
 html[data-reduced="1"] .discovery-card,
 html[data-reduced="1"] .discovery-kicker,
 html[data-reduced="1"] .discovery-card h2,
