@@ -16,7 +16,7 @@ import {
   icon, escapeHtml, attachRipple, shareOrCopy, formatNumber, formatTimeShort,
   prefersReducedMotion, isLowEndDevice,
 } from './core/utils.js';
-import { SpaceBackground } from './game/background.js';
+import { SpaceBackground } from './game/background.js?v=2';
 import { fx } from './game/particles.js';
 import { mountIsland, renderIsland, tickIsland, islandPreview } from './game/island.js';
 import { renderChrome, tickChrome, setActiveNav } from './ui/hud.js';

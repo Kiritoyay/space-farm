@@ -616,3 +616,22 @@ html[data-reduced="1"] .bar > i::after { animation: none !important; }
   .sheet-head { padding: 16px 12px 10px 14px; }
   .sheet-body { padding: 12px 12px 14px; }
 }
+
+/* Fundo pixel art vermelho (imagem enviada pelo Black) — só troca o fundo,
+   sem mexer em botões, nave, HUD ou posições. As nebulosas e planetas
+   antigos somem porque a imagem já tem planeta, asteroide e nebulosa.
+   As estrelinhas animadas do canvas continuam por cima. */
+.space-bg {
+  background-color: #0d0205;
+  background-image: url('/assets/fundo-espaco-vermelho.png?v=1');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.space-bg .nebula,
+.space-bg .planet { display: none; }
+@media (orientation: portrait) {
+  /* No celular, enquadra no planeta vermelho do topo */
+  .space-bg { background-position: 62% center; }
+}
